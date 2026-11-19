@@ -372,4 +372,14 @@
     <string name="IgnoreBreakpointInvalidationSummary">Ignore Breakpoint Invalidation</string>
     <string name="ImportBIOSFile">Import BIOS</string>
     <string name="importBIOSInstructions">Select a BIOS file (bin, rom, etc..) to import.</string>
+
+    <!-- UTM 风格界面文案 -->
+    <string name="NewVM">新建虚拟机</string>
+    <string name="OpenVM">打开现有</string>
+    <string name="UserGuide">用户指南</string>
+    <string name="Support">支持</string>
+    <string name="RemoteServer">远程服务（Server）</string>
+    <string name="SectionMachines">虚拟机</string>
+    <string name="SectionDetails">详情</string>
+    <string name="NoMachines">还没有虚拟机，从下方入口创建或导入</string>
 </resources>

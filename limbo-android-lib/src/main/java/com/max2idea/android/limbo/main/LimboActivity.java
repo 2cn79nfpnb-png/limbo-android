@@ -177,6 +177,10 @@ public class LimboActivity extends AppCompatActivity
     private ImageButton mStop;
     private ImageButton mRestart;
 
+    // UTM 风格列表 / 欢迎面板
+    private LinearLayout vmListContainer;
+    private View welcomePanel;
+
     //sections
     private LinearLayout mCPUSectionDetails;
     private LinearLayout mStorageSectionDetails;
@@ -1656,6 +1660,46 @@ public class LimboActivity extends AppCompatActivity
         disableFeatures();
         enableRemovableDeviceOptions(false);
         enableNonRemovableDeviceOptions(false);
+
+        // UTM 风格：虚拟机列表 / 欢迎面板 / 工具栏与欢迎入口
+        vmListContainer = findViewById(R.id.vm_list_container);
+        welcomePanel = findViewById(R.id.welcome_panel);
+
+        findViewById(R.id.toolbar_new).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                promptMachineName(LimboActivity.this);
+            }
+        });
+        findViewById(R.id.toolbar_import).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                MachineImporter.promptImportMachines(LimboActivity.this);
+            }
+        });
+        findViewById(R.id.toolbar_help).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                Help.showHelp(LimboActivity.this);
+            }
+        });
+        findViewById(R.id.welcome_new).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                promptMachineName(LimboActivity.this);
+            }
+        });
+        findViewById(R.id.welcome_open).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                MachineImporter.promptImportMachines(LimboActivity.this);
+            }
+        });
+        findViewById(R.id.welcome_guide).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                Help.showHelp(LimboActivity.this);
+            }
+        });
+        findViewById(R.id.welcome_support).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                Help.showHelp(LimboActivity.this);
+            }
+        });
     }
 
     private void disableFeatures() {
@@ -2538,12 +2582,42 @@ public class LimboActivity extends AppCompatActivity
                         mMachine.invalidate();
                         if (machineValue != null)
                             SpinnerAdapter.setDiskAdapterValue(mMachine, machineValue);
+                        refreshMachineList();
                     }
                 });
             }
         });
         thread.setPriority(Thread.MIN_PRIORITY);
         thread.start();
+    }
+
+    private void refreshMachineList() {
+        if (vmListContainer == null) return;
+        vmListContainer.removeAllViews();
+        ArrayList<String> machines = MachineController.getInstance().getStoredMachines();
+        boolean empty = machines == null || machines.isEmpty();
+        if (welcomePanel != null)
+            welcomePanel.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) return;
+        for (final String name : machines) {
+            View row = getLayoutInflater().inflate(R.layout.vm_list_row, vmListContainer, false);
+            TextView nameView = row.findViewById(R.id.vm_row_name);
+            TextView subView = row.findViewById(R.id.vm_row_sub);
+            ImageButton runBtn = row.findViewById(R.id.vm_row_run);
+            nameView.setText(name);
+            subView.setVisibility(View.GONE);
+            row.setOnClickListener(new OnClickListener() {
+                public void onClick(View v) {
+                    SpinnerAdapter.setDiskAdapterValue(mMachine, name);
+                }
+            });
+            runBtn.setOnClickListener(new OnClickListener() {
+                public void onClick(View v) {
+                    onStartButton();
+                }
+            });
+            vmListContainer.addView(row);
+        }
     }
 
     private void seMachineDriveValue(FileType fileType, final String diskValue) {

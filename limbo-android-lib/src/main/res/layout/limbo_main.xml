@@ -14,67 +14,102 @@
         android:background="@color/bg_toolbar"
         android:elevation="4dp"
         android:titleTextColor="@color/text_primary"
-        android:subtitleTextColor="@color/text_secondary" />
+        android:subtitleTextColor="@color/text_secondary">
 
-    <LinearLayout
-        android:id="@+id/scroll_layout"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/toolbar_new"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@null"
+                android:contentDescription="@string/NewVM"
+                android:scaleType="centerInside"
+                android:src="@drawable/limbo" />
+
+            <ImageButton
+                android:id="@+id/toolbar_import"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@null"
+                android:contentDescription="@string/OpenVM"
+                android:scaleType="centerInside"
+                android:src="@drawable/limbo" />
+
+            <ImageButton
+                android:id="@+id/toolbar_help"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@null"
+                android:contentDescription="@string/UserGuide"
+                android:scaleType="centerInside"
+                android:src="@drawable/limbo" />
+        </LinearLayout>
+    </androidx.appcompat.widget.Toolbar>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/bg_window"
-        android:orientation="vertical">
+        android:fadeScrollbars="false"
+        android:scrollbarThumbVertical="@color/stroke_card">
 
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/scroll_view"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="fill_parent"
             android:layout_height="wrap_content"
-            android:fadeScrollbars="false"
-            android:scrollbarThumbVertical="@color/stroke_card">
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:padding="16dp">
 
+            <!-- 详情卡片：当前选中机信息 + 电源控制 -->
             <LinearLayout
-                android:layout_width="fill_parent"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
+                android:background="@drawable/border"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="14dp">
 
                 <include layout="@layout/machine_layout" />
-
-                <include layout="@layout/status_layout"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/controls_layout"
-                    android:layout_marginBottom="16dp" />
-
-                <include layout="@layout/userinterface_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/board_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/storage_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/removable_storage_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/boot_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/graphics_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/audio_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/network_layout"
-                    android:layout_marginBottom="12dp" />
-
-                <include layout="@layout/advanced_layout"
-                    android:layout_marginBottom="12dp" />
+                <include layout="@layout/status_layout" />
+                <include layout="@layout/controls_layout" />
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </LinearLayout>
+
+            <!-- 虚拟机列表 -->
+            <TextView
+                style="@style/SectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/SectionMachines" />
+
+            <LinearLayout
+                android:id="@+id/vm_list_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <include
+                android:id="@+id/welcome_panel"
+                layout="@layout/welcome_panel" />
+
+            <!-- 高级配置（折叠区） -->
+            <include layout="@layout/userinterface_layout"
+                android:layout_marginTop="12dp" />
+            <include layout="@layout/board_layout" />
+            <include layout="@layout/storage_layout" />
+            <include layout="@layout/removable_storage_layout" />
+            <include layout="@layout/boot_layout" />
+            <include layout="@layout/graphics_layout" />
+            <include layout="@layout/audio_layout" />
+            <include layout="@layout/network_layout" />
+            <include layout="@layout/advanced_layout" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>
