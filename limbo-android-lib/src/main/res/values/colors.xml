@@ -1,6 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3f51b5</color>
-    <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#FF4081</color>
+
+    <!-- ===== UTM / macOS 深色色板 ===== -->
+    <!-- 页面最深底 -->
+    <color name="bg_window">#1B1B1E</color>
+    <!-- 顶部工具栏 -->
+    <color name="bg_toolbar">#26262A</color>
+    <!-- 卡片底 -->
+    <color name="bg_card">#2E2E33</color>
+    <!-- 次级行 / 按钮底 -->
+    <color name="bg_card_alt">#3A3A3F</color>
+    <!-- 按压态 -->
+    <color name="bg_pressed">#48484E</color>
+    <!-- 卡片描边 -->
+    <color name="stroke_card">#3C3C42</color>
+    <!-- 分隔线 -->
+    <color name="divider">#333338</color>
+
+    <!-- 文字 -->
+    <color name="text_primary">#F2F2F5</color>
+    <color name="text_secondary">#B4B4BC</color>
+    <color name="text_tertiary">#7C7C85</color>
+
+    <!-- 强调色（macOS 系统蓝） -->
+    <color name="accent">#0A84FF</color>
+    <color name="accent_pressed">#339DFF</color>
+    <color name="accent_soft">#330A84FF</color>
+
+    <!-- 状态色 -->
+    <color name="state_running">#30D158</color>
+    <color name="state_paused">#FFD60A</color>
+    <color name="state_stop">#FF453A</color>
+
+    <!-- ===== 兼容旧名（沿用原引用，值改为深色体系） ===== -->
+    <color name="colorPrimary">#2E2E33</color>
+    <color name="colorPrimaryDark">#1B1B1E</color>
+    <color name="colorAccent">#0A84FF</color>
+
 </resources>

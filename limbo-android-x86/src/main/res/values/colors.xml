@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3F51B5</color>
-    <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#FF4081</color>
+    <!-- 与库模块深色色板保持一致（应用模块同名资源会覆盖库） -->
+    <color name="bg_window">#1B1B1E</color>
+    <color name="bg_toolbar">#26262A</color>
+    <color name="bg_card">#2E2E33</color>
+    <color name="bg_card_alt">#3A3A3F</color>
+    <color name="bg_pressed">#48484E</color>
+    <color name="stroke_card">#3C3C42</color>
+    <color name="divider">#333338</color>
+    <color name="text_primary">#F2F2F5</color>
+    <color name="text_secondary">#B4B4BC</color>
+    <color name="text_tertiary">#7C7C85</color>
+    <color name="accent">#0A84FF</color>
+    <color name="accent_pressed">#339DFF</color>
+    <color name="accent_soft">#330A84FF</color>
+    <color name="state_running">#30D158</color>
+    <color name="state_paused">#FFD60A</color>
+    <color name="state_stop">#FF453A</color>
+
+    <color name="colorPrimary">#2E2E33</color>
+    <color name="colorPrimaryDark">#1B1B1E</color>
+    <color name="colorAccent">#0A84FF</color>
 </resources>

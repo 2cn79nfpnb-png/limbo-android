@@ -72,3 +72,12 @@ sync.sh
 gitsync.sh
 /limbo-android-lib/src/main/jni/qemu-2.9.1/
 /limbo-android-lib/src/main/jni/qemu-5.1.0/
+
+# 外部源码压缩包（构建时按需下载解压，不入库）
+.native-src/
+
+# 编译产物库
+*.so
+*.a
+*.la
+*.lo

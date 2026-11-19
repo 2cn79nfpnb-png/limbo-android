@@ -328,8 +328,8 @@ public class LimboActivityCommon {
             TextView textView = new TextView(activity);
             textView.setPadding(20, 20, 20, 20);
             textView.setText(FileUtils.LoadFile(activity, "CHANGELOG", false));
-            textView.setBackgroundColor(Color.WHITE);
-            textView.setTextColor(Color.BLACK);
+            textView.setBackgroundColor(androidx.core.content.ContextCompat.getColor(activity, R.color.bg_card));
+            textView.setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.text_primary));
             ScrollView view = new ScrollView(activity);
             view.addView(textView);
             alertDialog.setView(view);

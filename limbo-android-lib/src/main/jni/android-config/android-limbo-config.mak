@@ -2,11 +2,12 @@
 # if the  makefile doesn't recognize the project path you can override it here:
 #LIMBO_JNI_ROOT := /home/dev/limbo/workspace_limbo/limbo-android-lib/src/main/jni
 
-# Last version with gcc support is 14b 
+# Last version with gcc support is 14b
 #NDK_ROOT = /home/dev/tools/ndk/android-ndk-r14b
 #USE_GCC?=true
-# Or use r23 with clang 
-NDK_ROOT ?= /home/dev/tools/ndk/android-ndk-r23b
+# Or use r23 with clang
+# 改成你本机 NDK r23b 的实际解压路径，也可在命令行用 NDK_ROOT=... 覆盖
+NDK_ROOT ?= $(HOME)/android-ndk-r23b
 USE_GCC?=false
 
 ### the ndk api should be the same as the minSdkVersion in your AndroidManifest.xml 
@@ -35,7 +36,7 @@ NDK_ENV ?= linux-x86_64
 #NDK_ENV ?= darwin-x86
 
 # Build threads (make -j ?) makes building faster
-BUILD_THREADS ?= 3
+BUILD_THREADS ?= 2
 
 ############## QEMU Host and Guest
 
@@ -58,7 +59,7 @@ USE_SDL ?= true
 USE_SDL_AUDIO ?= true
 
 # if you want to use Android AAudio, it needs version platform API 26
-USE_AAUDIO ?= true
+USE_AAUDIO ?= false
 
 # Enable KVM
 # Note: KVM headers are available only for android-21 platform and above

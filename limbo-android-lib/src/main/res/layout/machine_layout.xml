@@ -5,7 +5,10 @@
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
+    android:background="@drawable/border"
+    android:layout_marginBottom="12dp"
     android:orientation="horizontal"
+    android:padding="15dp"
     tools:showIn="@layout/limbo_main">
 
     <ImageView

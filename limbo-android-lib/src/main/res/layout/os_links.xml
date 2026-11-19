@@ -13,9 +13,10 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#708090"
+            android:background="@color/bg_card_alt"
+            android:padding="12dp"
             android:text="@string/DownloadISOAndVirtualHDDImages"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/text_primary" />
 
         <ListView
             android:id="@+id/os_list"
