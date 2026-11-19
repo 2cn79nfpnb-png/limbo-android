@@ -17,8 +17,9 @@
         android:subtitleTextColor="@color/text_secondary">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:layout_gravity="end"
             android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
@@ -29,7 +30,7 @@
                 android:background="@null"
                 android:contentDescription="@string/NewVM"
                 android:scaleType="centerInside"
-                android:src="@drawable/limbo" />
+                android:src="@drawable/ic_new" />
 
             <ImageButton
                 android:id="@+id/toolbar_import"
@@ -38,7 +39,7 @@
                 android:background="@null"
                 android:contentDescription="@string/OpenVM"
                 android:scaleType="centerInside"
-                android:src="@drawable/limbo" />
+                android:src="@drawable/ic_open" />
 
             <ImageButton
                 android:id="@+id/toolbar_help"
@@ -47,7 +48,7 @@
                 android:background="@null"
                 android:contentDescription="@string/UserGuide"
                 android:scaleType="centerInside"
-                android:src="@drawable/limbo" />
+                android:src="@drawable/ic_guide" />
         </LinearLayout>
     </androidx.appcompat.widget.Toolbar>
 

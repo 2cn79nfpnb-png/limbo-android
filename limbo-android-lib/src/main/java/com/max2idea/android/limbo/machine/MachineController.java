@@ -318,6 +318,10 @@ public class MachineController {
         return machine;
     }
 
+    public Machine getMachineByName(String name) {
+        return machineDatabase.getMachine(name);
+    }
+
     void setMachine(Machine machine) {
         if (this.machine != machine) {
             if (this.machine != null) {

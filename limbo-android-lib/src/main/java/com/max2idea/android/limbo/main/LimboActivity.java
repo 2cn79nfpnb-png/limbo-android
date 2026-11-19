@@ -2599,13 +2599,22 @@ public class LimboActivity extends AppCompatActivity
         if (welcomePanel != null)
             welcomePanel.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) return;
+        Machine current = MachineController.getInstance().getMachine();
+        final String currentName = current != null ? current.getName() : null;
         for (final String name : machines) {
             View row = getLayoutInflater().inflate(R.layout.vm_list_row, vmListContainer, false);
             TextView nameView = row.findViewById(R.id.vm_row_name);
             TextView subView = row.findViewById(R.id.vm_row_sub);
             ImageButton runBtn = row.findViewById(R.id.vm_row_run);
+            row.setSelected(name.equals(currentName));
             nameView.setText(name);
-            subView.setVisibility(View.GONE);
+            Machine m = MachineController.getInstance().getMachineByName(name);
+            if (m != null) {
+                subView.setText(m.getArch() + " · " + m.getMemory() + " MB");
+                subView.setVisibility(View.VISIBLE);
+            } else {
+                subView.setVisibility(View.GONE);
+            }
             row.setOnClickListener(new OnClickListener() {
                 public void onClick(View v) {
                     SpinnerAdapter.setDiskAdapterValue(mMachine, name);
