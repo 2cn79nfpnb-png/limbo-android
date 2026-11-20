@@ -382,4 +382,30 @@
     <string name="SectionMachines">虚拟机</string>
     <string name="SectionDetails">详情</string>
     <string name="NoMachines">还没有虚拟机，从下方入口创建或导入</string>
+
+    <!-- 列表长按菜单 -->
+    <string name="EditVM">编辑配置</string>
+    <string name="RunTemporary">临时会话（关机后丢弃改动）</string>
+    <string name="ShareVM">分享虚拟机</string>
+    <string name="CloneVM">克隆虚拟机</string>
+    <string name="ShowInFolder">在文件管理器中定位</string>
+    <string name="RemoveVM">删除虚拟机</string>
+    <string name="TemporaryModeUnsupported">临时会话模式暂不可用</string>
+    <string name="CloneUnsupported">克隆功能暂不可用</string>
+    <string name="ShowInFolderUnsupported">已导出到共享目录，可在文件管理器中查看</string>
+
+    <!-- 详情面板 Tab -->
+    <string name="Details">详情</string>
+    <string name="Snapshots">快照</string>
+    <string name="NoSnapshots">暂无快照，可在系统稳定前创建备份</string>
+    <string name="SnapshotUnsupported">快照功能暂不可用</string>
+
+    <!-- 批量控制 -->
+    <string name="BatchRun">全部启动</string>
+    <string name="BatchPause">全部暂停</string>
+    <string name="BatchStop">全部停止</string>
+
+    <!-- 新建模式提示 -->
+    <string name="ModeVirtualize">虚拟化：同架构运行，性能接近原生</string>
+    <string name="ModeEmulate">模拟：QEMU 跨架构模拟，兼容性好但性能较低</string>
 </resources>

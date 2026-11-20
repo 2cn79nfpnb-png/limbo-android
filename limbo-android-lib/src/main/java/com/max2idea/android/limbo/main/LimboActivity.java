@@ -24,11 +24,13 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Point;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.preference.PreferenceManager;
 import android.os.Looper;
 import android.os.StrictMode;
 import android.util.Log;
@@ -51,6 +53,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
@@ -180,6 +183,10 @@ public class LimboActivity extends AppCompatActivity
     // UTM 风格列表 / 欢迎面板
     private LinearLayout vmListContainer;
     private View welcomePanel;
+    private LinearLayout detailsContainer;
+    private TextView tabDetails;
+    private TextView tabSnapshots;
+    private Switch welcomeServer;
 
     //sections
     private LinearLayout mCPUSectionDetails;
@@ -1664,6 +1671,10 @@ public class LimboActivity extends AppCompatActivity
         // UTM 风格：虚拟机列表 / 欢迎面板 / 工具栏与欢迎入口
         vmListContainer = findViewById(R.id.vm_list_container);
         welcomePanel = findViewById(R.id.welcome_panel);
+        detailsContainer = findViewById(R.id.details_container);
+        tabDetails = findViewById(R.id.tab_details);
+        tabSnapshots = findViewById(R.id.tab_snapshots);
+        welcomeServer = findViewById(R.id.welcome_server);
 
         findViewById(R.id.toolbar_new).setOnClickListener(new OnClickListener() {
             public void onClick(View view) {
@@ -1675,11 +1686,27 @@ public class LimboActivity extends AppCompatActivity
                 MachineImporter.promptImportMachines(LimboActivity.this);
             }
         });
-        findViewById(R.id.toolbar_help).setOnClickListener(new OnClickListener() {
+        findViewById(R.id.toolbar_snapshot).setOnClickListener(new OnClickListener() {
             public void onClick(View view) {
-                Help.showHelp(LimboActivity.this);
+                ToastUtils.toastShort(LimboActivity.this, getString(R.string.SnapshotUnsupported));
             }
         });
+        findViewById(R.id.toolbar_batch_run).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                onStartButton();
+            }
+        });
+        findViewById(R.id.toolbar_batch_pause).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                onPauseButton();
+            }
+        });
+        findViewById(R.id.toolbar_batch_stop).setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                onStopButton(false);
+            }
+        });
+
         findViewById(R.id.welcome_new).setOnClickListener(new OnClickListener() {
             public void onClick(View view) {
                 promptMachineName(LimboActivity.this);
@@ -1700,6 +1727,37 @@ public class LimboActivity extends AppCompatActivity
                 Help.showHelp(LimboActivity.this);
             }
         });
+
+        tabDetails.setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                showDetailsTab(true);
+            }
+        });
+        tabSnapshots.setOnClickListener(new OnClickListener() {
+            public void onClick(View view) {
+                showDetailsTab(false);
+            }
+        });
+
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        welcomeServer.setChecked(prefs.getBoolean("RemoteServer", false));
+        welcomeServer.setOnCheckedChangeListener(new OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                prefs.edit().putBoolean("RemoteServer", isChecked).apply();
+            }
+        });
+    }
+
+    private void showDetailsTab(boolean showDetails) {
+        LinearLayout snapshots = findViewById(R.id.snapshots_container);
+        if (detailsContainer != null)
+            detailsContainer.setVisibility(showDetails ? View.VISIBLE : View.GONE);
+        if (snapshots != null)
+            snapshots.setVisibility(showDetails ? View.GONE : View.VISIBLE);
+        if (tabDetails != null)
+            tabDetails.setTextColor(getResources().getColor(showDetails ? R.color.accent : R.color.text_secondary));
+        if (tabSnapshots != null)
+            tabSnapshots.setTextColor(getResources().getColor(showDetails ? R.color.text_secondary : R.color.accent));
     }
 
     private void disableFeatures() {
@@ -2100,6 +2158,28 @@ public class LimboActivity extends AppCompatActivity
         setUserPressed(true);
         machineLoaded = false;
         mMachine.setEnabled(!MachineController.getInstance().isRunning());
+        refreshDetails();
+    }
+
+    private void refreshDetails() {
+        if (detailsContainer == null) return;
+        detailsContainer.removeAllViews();
+        Machine m = getMachine();
+        if (m == null) return;
+        addDetailRow("CPU 架构", m.getArch());
+        addDetailRow("CPU 型号", m.getCpu());
+        addDetailRow("内存", m.getMemory() + " MB");
+        addDetailRow("核心数", String.valueOf(m.getCpuNum()));
+        addDetailRow("磁盘镜像", m.getHdaImagePath());
+        addDetailRow("共享目录", m.getSharedFolderPath());
+    }
+
+    private void addDetailRow(String label, String value) {
+        View row = getLayoutInflater().inflate(R.layout.detail_row, detailsContainer, false);
+        ((TextView) row.findViewById(R.id.detail_row_label)).setText(label);
+        ((TextView) row.findViewById(R.id.detail_row_value))
+                .setText(value == null || value.isEmpty() ? "—" : value);
+        detailsContainer.addView(row);
     }
 
     private void loadMachineUI() {
@@ -2601,31 +2681,109 @@ public class LimboActivity extends AppCompatActivity
         if (empty) return;
         Machine current = MachineController.getInstance().getMachine();
         final String currentName = current != null ? current.getName() : null;
+        MachineController.MachineStatus currentStatus = MachineController.getInstance().getCurrStatus();
         for (final String name : machines) {
             View row = getLayoutInflater().inflate(R.layout.vm_list_row, vmListContainer, false);
             TextView nameView = row.findViewById(R.id.vm_row_name);
             TextView subView = row.findViewById(R.id.vm_row_sub);
+            View dot = row.findViewById(R.id.vm_row_dot);
             ImageButton runBtn = row.findViewById(R.id.vm_row_run);
-            row.setSelected(name.equals(currentName));
+            ImageButton pauseBtn = row.findViewById(R.id.vm_row_pause);
+            ImageButton stopBtn = row.findViewById(R.id.vm_row_stop);
+            boolean isCurrent = name.equals(currentName);
+            row.setSelected(isCurrent);
             nameView.setText(name);
             Machine m = MachineController.getInstance().getMachineByName(name);
             if (m != null) {
-                subView.setText(m.getArch() + " · " + m.getMemory() + " MB");
+                subView.setText("QEMU · " + m.getArch() + " · " + m.getMemory() + " MB");
                 subView.setVisibility(View.VISIBLE);
             } else {
                 subView.setVisibility(View.GONE);
             }
+            applyStatusDot(dot, isCurrent ? currentStatus : MachineController.MachineStatus.Stopped);
             row.setOnClickListener(new OnClickListener() {
                 public void onClick(View v) {
                     SpinnerAdapter.setDiskAdapterValue(mMachine, name);
                 }
             });
+            row.setOnLongClickListener(new View.OnLongClickListener() {
+                public boolean onLongClick(View v) {
+                    showVmRowMenu(v, name);
+                    return true;
+                }
+            });
             runBtn.setOnClickListener(new OnClickListener() {
                 public void onClick(View v) {
+                    SpinnerAdapter.setDiskAdapterValue(mMachine, name);
                     onStartButton();
                 }
             });
+            pauseBtn.setOnClickListener(new OnClickListener() {
+                public void onClick(View v) {
+                    SpinnerAdapter.setDiskAdapterValue(mMachine, name);
+                    onPauseButton();
+                }
+            });
+            stopBtn.setOnClickListener(new OnClickListener() {
+                public void onClick(View v) {
+                    SpinnerAdapter.setDiskAdapterValue(mMachine, name);
+                    onStopButton(false);
+                }
+            });
             vmListContainer.addView(row);
+        }
+    }
+
+    private void applyStatusDot(View dot, MachineController.MachineStatus status) {
+        if (status == MachineController.MachineStatus.Running)
+            dot.setBackgroundResource(R.drawable.dot_running);
+        else if (status == MachineController.MachineStatus.Paused)
+            dot.setBackgroundResource(R.drawable.dot_paused);
+        else
+            dot.setBackgroundResource(R.drawable.dot_stopped);
+    }
+
+    private void showVmRowMenu(View anchor, final String name) {
+        SpinnerAdapter.setDiskAdapterValue(mMachine, name);
+        String[] items = {
+                getString(R.string.EditVM),
+                getString(R.string.RunTemporary),
+                getString(R.string.ShareVM),
+                getString(R.string.CloneVM),
+                getString(R.string.ShowInFolder),
+                getString(R.string.RemoveVM)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(name)
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        switch (which) {
+                            case 0: // Edit
+                                scrollToConfiguration();
+                                break;
+                            case 1: // Run without saving changes
+                                ToastUtils.toastShort(LimboActivity.this, getString(R.string.TemporaryModeUnsupported));
+                                break;
+                            case 2: // Share
+                                MachineExporter.promptExport(LimboActivity.this);
+                                break;
+                            case 3: // Clone
+                                ToastUtils.toastShort(LimboActivity.this, getString(R.string.CloneUnsupported));
+                                break;
+                            case 4: // Show in folder
+                                ToastUtils.toastShort(LimboActivity.this, getString(R.string.ShowInFolderUnsupported));
+                                break;
+                            case 5: // Remove
+                                promptDeleteMachine();
+                                break;
+                        }
+                    }
+                }).show();
+    }
+
+    private void scrollToConfiguration() {
+        if (mScrollView != null) {
+            mScrollView.smoothScrollTo(0, 0);
         }
     }
 

@@ -129,14 +129,21 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:background="@color/bg_card_alt"
-        android:gravity="center"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="12dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/RemoteServer"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
+
+        <Switch
+            android:id="@+id/welcome_server"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
     </LinearLayout>
 </LinearLayout>

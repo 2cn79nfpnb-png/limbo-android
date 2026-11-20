@@ -14,7 +14,7 @@
         android:layout_width="10dp"
         android:layout_height="10dp"
         android:layout_marginRight="12dp"
-        android:background="@drawable/status_dot" />
+        android:background="@drawable/dot_stopped" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -45,10 +45,28 @@
 
     <ImageButton
         android:id="@+id/vm_row_run"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:background="@null"
-        android:contentDescription="@string/app_name"
+        android:contentDescription="@string/NewVM"
         android:scaleType="centerInside"
         android:src="@drawable/play" />
+
+    <ImageButton
+        android:id="@+id/vm_row_pause"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@null"
+        android:contentDescription="@string/paused"
+        android:scaleType="centerInside"
+        android:src="@drawable/pause" />
+
+    <ImageButton
+        android:id="@+id/vm_row_stop"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@null"
+        android:contentDescription="@string/Stopped"
+        android:scaleType="centerInside"
+        android:src="@drawable/stop" />
 </LinearLayout>

@@ -25,8 +25,8 @@
 
             <ImageButton
                 android:id="@+id/toolbar_new"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:background="@null"
                 android:contentDescription="@string/NewVM"
                 android:scaleType="centerInside"
@@ -34,21 +34,54 @@
 
             <ImageButton
                 android:id="@+id/toolbar_import"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:background="@null"
                 android:contentDescription="@string/OpenVM"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_open" />
 
             <ImageButton
-                android:id="@+id/toolbar_help"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:id="@+id/toolbar_snapshot"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:background="@null"
-                android:contentDescription="@string/UserGuide"
+                android:contentDescription="@string/Snapshots"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_guide" />
+                android:src="@drawable/ic_snapshot" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="24dp"
+                android:layout_marginHorizontal="4dp"
+                android:background="@color/divider" />
+
+            <ImageButton
+                android:id="@+id/toolbar_batch_run"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@null"
+                android:contentDescription="@string/BatchRun"
+                android:scaleType="centerInside"
+                android:src="@drawable/play" />
+
+            <ImageButton
+                android:id="@+id/toolbar_batch_pause"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@null"
+                android:contentDescription="@string/BatchPause"
+                android:scaleType="centerInside"
+                android:src="@drawable/pause" />
+
+            <ImageButton
+                android:id="@+id/toolbar_batch_stop"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@null"
+                android:contentDescription="@string/BatchStop"
+                android:scaleType="centerInside"
+                android:src="@drawable/stop" />
         </LinearLayout>
     </androidx.appcompat.widget.Toolbar>
 
@@ -78,6 +111,7 @@
                 <include layout="@layout/machine_layout" />
                 <include layout="@layout/status_layout" />
                 <include layout="@layout/controls_layout" />
+                <include layout="@layout/detail_panel" />
             </LinearLayout>
 
             <!-- 虚拟机列表 -->
@@ -98,6 +132,31 @@
             <include
                 android:id="@+id/welcome_panel"
                 layout="@layout/welcome_panel" />
+
+            <!-- 新建模式说明（Virtualize / Emulate） -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@color/bg_card_alt"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ModeVirtualize"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/ModeEmulate"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
             <!-- 高级配置（折叠区） -->
             <include layout="@layout/userinterface_layout"
