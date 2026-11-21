@@ -408,4 +408,27 @@
     <!-- 新建模式提示 -->
     <string name="ModeVirtualize">虚拟化：同架构运行，性能接近原生</string>
     <string name="ModeEmulate">模拟：QEMU 跨架构模拟，兼容性好但性能较低</string>
+
+    <!-- 新建分步向导 -->
+    <string name="WizardTitle">新建虚拟机</string>
+    <string name="StepMode">1 · 选择运行模式</string>
+    <string name="StepOS">2 · 操作系统</string>
+    <string name="StepISO">3 · 安装镜像</string>
+    <string name="StepHardware">4 · 硬件分配</string>
+    <string name="StepStorage">5 · 虚拟磁盘</string>
+    <string name="StepShared">6 · 共享目录</string>
+    <string name="StepSummary">7 · 摘要</string>
+    <string name="OSWindows">Windows</string>
+    <string name="OSLinux">Linux</string>
+    <string name="OSMac">macOS 12+</string>
+    <string name="OSOther">Other（DOS / 复古系统）</string>
+    <string name="RamLabel">内存 (MB)</string>
+    <string name="CpuNumLabel">CPU 核心数</string>
+    <string name="HardwareHint">建议分配不超过主机硬件一半，避免设备卡死</string>
+    <string name="IsoHint">稍后可在「磁盘」配置中挂载 ISO 镜像</string>
+    <string name="StorageHint">稍后在「磁盘」配置中添加虚拟硬盘</string>
+    <string name="SharedHint">稍后在「共享目录」配置中选择本机文件夹</string>
+    <string name="WizardNext">下一步</string>
+    <string name="WizardBack">上一步</string>
+    <string name="WizardFinish">保存</string>
 </resources>

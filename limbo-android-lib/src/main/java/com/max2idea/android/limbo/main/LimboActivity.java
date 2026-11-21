@@ -53,6 +53,8 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -187,6 +189,20 @@ public class LimboActivity extends AppCompatActivity
     private TextView tabDetails;
     private TextView tabSnapshots;
     private Switch welcomeServer;
+
+    // 新建分步向导
+    private AlertDialog wizardDialog;
+    private LinearLayout wizardContent;
+    private TextView wizardTitle;
+    private Button wizardBack;
+    private Button wizardNext;
+    private int wizardStep = 0;
+    private int wizardMode = 0;
+    private String wizardOs = "";
+    private Spinner wizardRam;
+    private Spinner wizardCpuNum;
+    private EditText wizardName;
+    private static final int WIZARD_STEPS = 7;
 
     //sections
     private LinearLayout mCPUSectionDetails;
@@ -1061,7 +1077,7 @@ public class LimboActivity extends AppCompatActivity
                         notifyAction(MachineAction.LOAD_VM, null);
                 } else if (position == 1) {
                     mMachine.setSelection(0);
-                    promptMachineName(LimboActivity.this);
+                    showNewVmWizard();
                 } else {
                     final String machine = (String) ((ArrayAdapter<?>) mMachine.getAdapter()).getItem(position);
                     setUserPressed(false);
@@ -1678,7 +1694,7 @@ public class LimboActivity extends AppCompatActivity
 
         findViewById(R.id.toolbar_new).setOnClickListener(new OnClickListener() {
             public void onClick(View view) {
-                promptMachineName(LimboActivity.this);
+                showNewVmWizard();
             }
         });
         findViewById(R.id.toolbar_import).setOnClickListener(new OnClickListener() {
@@ -1709,7 +1725,7 @@ public class LimboActivity extends AppCompatActivity
 
         findViewById(R.id.welcome_new).setOnClickListener(new OnClickListener() {
             public void onClick(View view) {
-                promptMachineName(LimboActivity.this);
+                showNewVmWizard();
             }
         });
         findViewById(R.id.welcome_open).setOnClickListener(new OnClickListener() {
@@ -2787,6 +2803,207 @@ public class LimboActivity extends AppCompatActivity
         }
     }
 
+    // ===== 新建分步向导 =====
+    private void showNewVmWizard() {
+        wizardStep = 0;
+        wizardMode = 0;
+        wizardOs = "";
+        View root = getLayoutInflater().inflate(R.layout.wizard_dialog, null);
+        wizardContent = root.findViewById(R.id.wizard_content);
+        wizardTitle = root.findViewById(R.id.wizard_step_title);
+        wizardBack = root.findViewById(R.id.wizard_back);
+        wizardNext = root.findViewById(R.id.wizard_next);
+
+        wizardBack.setOnClickListener(new OnClickListener() {
+            public void onClick(View v) {
+                if (wizardStep > 0) {
+                    wizardStep--;
+                    renderWizardStep();
+                }
+            }
+        });
+        wizardNext.setOnClickListener(new OnClickListener() {
+            public void onClick(View v) {
+                if (wizardStep < WIZARD_STEPS - 1) {
+                    wizardStep++;
+                    renderWizardStep();
+                } else {
+                    finishWizard();
+                }
+            }
+        });
+
+        wizardDialog = new AlertDialog.Builder(this).setView(root).create();
+        renderWizardStep();
+        wizardDialog.show();
+    }
+
+    private void renderWizardStep() {
+        wizardContent.removeAllViews();
+        String[] titles = {
+                getString(R.string.StepMode), getString(R.string.StepOS), getString(R.string.StepISO),
+                getString(R.string.StepHardware), getString(R.string.StepStorage), getString(R.string.StepShared),
+                getString(R.string.StepSummary)
+        };
+        wizardTitle.setText(titles[wizardStep]);
+        wizardBack.setVisibility(wizardStep > 0 ? View.VISIBLE : View.GONE);
+        wizardNext.setText(wizardStep == WIZARD_STEPS - 1 ? getString(R.string.WizardFinish) : getString(R.string.WizardNext));
+
+        switch (wizardStep) {
+            case 0: buildModeStep(); break;
+            case 1: buildOsStep(); break;
+            case 2: buildHintStep(R.string.IsoHint); break;
+            case 3: buildHardwareStep(); break;
+            case 4: buildHintStep(R.string.StorageHint); break;
+            case 5: buildHintStep(R.string.SharedHint); break;
+            case 6: buildSummaryStep(); break;
+        }
+    }
+
+    private RadioButton makeRadio(String text, boolean checked) {
+        RadioButton rb = new RadioButton(this);
+        rb.setId(View.generateViewId());
+        rb.setText(text);
+        rb.setChecked(checked);
+        rb.setTextColor(getResources().getColor(R.color.text_primary));
+        rb.setPadding(0, 16, 0, 16);
+        return rb;
+    }
+
+    private void buildModeStep() {
+        final RadioGroup group = new RadioGroup(this);
+        group.setOrientation(RadioGroup.VERTICAL);
+        final RadioButton virtualize = makeRadio(getString(R.string.ModeVirtualize), wizardMode == 0);
+        final RadioButton emulate = makeRadio(getString(R.string.ModeEmulate), wizardMode == 1);
+        group.addView(virtualize);
+        group.addView(emulate);
+        group.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            public void onCheckedChanged(RadioGroup g, int id) {
+                wizardMode = (id == virtualize.getId()) ? 0 : 1;
+            }
+        });
+        wizardContent.addView(group);
+    }
+
+    private void buildOsStep() {
+        final RadioGroup group = new RadioGroup(this);
+        group.setOrientation(RadioGroup.VERTICAL);
+        String[] labels = {
+                getString(R.string.OSWindows), getString(R.string.OSLinux),
+                getString(R.string.OSMac), getString(R.string.OSOther)
+        };
+        final RadioButton[] rbs = new RadioButton[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            rbs[i] = makeRadio(labels[i], labels[i].equals(wizardOs));
+            group.addView(rbs[i]);
+        }
+        group.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            public void onCheckedChanged(RadioGroup g, int id) {
+                for (int i = 0; i < rbs.length; i++) {
+                    if (rbs[i].getId() == id) {
+                        wizardOs = rbs[i].getText().toString();
+                        break;
+                    }
+                }
+            }
+        });
+        wizardContent.addView(group);
+    }
+
+    private void buildHintStep(int resId) {
+        TextView t = new TextView(this);
+        t.setText(resId);
+        t.setTextColor(getResources().getColor(R.color.text_secondary));
+        t.setPadding(0, 16, 0, 16);
+        wizardContent.addView(t);
+    }
+
+    private LinearLayout makeSpinnerRow(String label, Spinner[] out) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextColor(getResources().getColor(R.color.text_primary));
+        l.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        Spinner s = new Spinner(this);
+        out[0] = s;
+        row.addView(l);
+        row.addView(s);
+        return row;
+    }
+
+    private void buildHardwareStep() {
+        Spinner[] ramBox = new Spinner[1];
+        wizardContent.addView(makeSpinnerRow(getString(R.string.RamLabel), ramBox));
+        wizardRam = ramBox[0];
+        String[] ram = new String[4 * 256];
+        ram[0] = "4";
+        for (int i = 1; i < ram.length; i++) ram[i] = String.valueOf(i * 8);
+        wizardRam.setAdapter(new ArrayAdapter<>(this, R.layout.custom_spinner_item, ram));
+        wizardRam.setSelection(7);
+
+        Spinner[] cpuBox = new Spinner[1];
+        wizardContent.addView(makeSpinnerRow(getString(R.string.CpuNumLabel), cpuBox));
+        wizardCpuNum = cpuBox[0];
+        String[] cpu = new String[Config.MAX_CPU_NUM];
+        for (int i = 0; i < cpu.length; i++) cpu[i] = String.valueOf(i + 1);
+        wizardCpuNum.setAdapter(new ArrayAdapter<>(this, R.layout.custom_spinner_item, cpu));
+        wizardCpuNum.setSelection(0);
+
+        TextView hint = new TextView(this);
+        hint.setText(R.string.HardwareHint);
+        hint.setTextColor(getResources().getColor(R.color.text_tertiary));
+        hint.setPadding(0, 16, 0, 0);
+        wizardContent.addView(hint);
+    }
+
+    private void buildSummaryStep() {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+
+        TextView nameLabel = new TextView(this);
+        nameLabel.setText(R.string.NewMachineName);
+        nameLabel.setTextColor(getResources().getColor(R.color.text_primary));
+        col.addView(nameLabel);
+
+        wizardName = new EditText(this);
+        wizardName.setSingleLine();
+        wizardName.setHint(R.string.NewMachineName);
+        col.addView(wizardName);
+
+        TextView summary = new TextView(this);
+        StringBuilder sb = new StringBuilder();
+        sb.append(wizardMode == 0 ? getString(R.string.ModeVirtualize) : getString(R.string.ModeEmulate)).append("\n");
+        sb.append(getString(R.string.StepOS)).append(": ")
+                .append(wizardOs.isEmpty() ? getString(R.string.OSOther) : wizardOs).append("\n");
+        if (wizardRam != null)
+            sb.append(getString(R.string.RamLabel)).append(": ").append(wizardRam.getSelectedItem()).append(" MB\n");
+        if (wizardCpuNum != null)
+            sb.append(getString(R.string.CpuNumLabel)).append(": ").append(wizardCpuNum.getSelectedItem());
+        summary.setText(sb.toString());
+        summary.setTextColor(getResources().getColor(R.color.text_secondary));
+        summary.setPadding(0, 16, 0, 0);
+        col.addView(summary);
+
+        wizardContent.addView(col);
+    }
+
+    private void finishWizard() {
+        if (wizardName == null) return;
+        String name = wizardName.getText().toString().trim();
+        if (name.isEmpty()) {
+            ToastUtils.toastShort(this, getString(R.string.MachineNameCannotBeEmpty));
+            return;
+        }
+        createMachine(name);
+        if (wizardRam != null)
+            notifyFieldChange(MachineProperty.MEMORY, wizardRam.getSelectedItem().toString());
+        if (wizardCpuNum != null)
+            notifyFieldChange(MachineProperty.CPUNUM, wizardCpuNum.getSelectedItem().toString());
+        wizardDialog.dismiss();
+    }
+
     private void seMachineDriveValue(FileType fileType, final String diskValue) {
         Spinner spinner = getSpinner(fileType);
         if (spinner != null)
@@ -2901,7 +3118,7 @@ public class LimboActivity extends AppCompatActivity
         } else if (item.getItemId() == DISCARD_VM_STATE) {
             promptDiscardVMState();
         } else if (item.getItemId() == CREATE) {
-            promptMachineName(this);
+            showNewVmWizard();
         } else if (item.getItemId() == SETTINGS) {
             showSettings();
         } else if (item.getItemId() == TOOLS) {
