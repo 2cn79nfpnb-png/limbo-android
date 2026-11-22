@@ -202,6 +202,13 @@ public class LimboActivity extends AppCompatActivity
     private Spinner wizardRam;
     private Spinner wizardCpuNum;
     private EditText wizardName;
+    private String wizardIso = "";
+    private String wizardDisk = "";
+    private String wizardShared = "";
+    private TextView wizardIsoView;
+    private TextView wizardDiskView;
+    private TextView wizardSharedView;
+    private String wizardPendingType = null;
     private static final int WIZARD_STEPS = 7;
 
     //sections
@@ -2443,6 +2450,30 @@ public class LimboActivity extends AppCompatActivity
             if (MachineController.getInstance().isRunning()) {
                 notifyAction(MachineAction.STOP_VM, null);
             }
+        } else if (requestCode == Config.WIZARD_ISO_REQUEST_CODE) {
+            if (data != null) {
+                String file = FileUtils.getFilePathFromIntent(this, data);
+                if (file != null) {
+                    wizardIso = file;
+                    refreshPathView(wizardIsoView, file);
+                }
+            }
+        } else if (requestCode == Config.WIZARD_DISK_REQUEST_CODE) {
+            if (data != null) {
+                String file = FileUtils.getFilePathFromIntent(this, data);
+                if (file != null) {
+                    wizardDisk = file;
+                    refreshPathView(wizardDiskView, file);
+                }
+            }
+        } else if (requestCode == Config.WIZARD_SHARED_REQUEST_CODE) {
+            if (data != null) {
+                String file = FileUtils.getDirPathFromIntent(this, data);
+                if (file != null) {
+                    wizardShared = file;
+                    refreshPathView(wizardSharedView, file);
+                }
+            }
         } else if (requestCode == Config.OPEN_IMPORT_FILE_REQUEST_CODE || requestCode == Config.OPEN_IMPORT_FILE_ASF_REQUEST_CODE) {
             String file;
             if (requestCode == Config.OPEN_IMPORT_FILE_ASF_REQUEST_CODE) {
@@ -2808,6 +2839,10 @@ public class LimboActivity extends AppCompatActivity
         wizardStep = 0;
         wizardMode = 0;
         wizardOs = "";
+        wizardIso = "";
+        wizardDisk = "";
+        wizardShared = "";
+        wizardPendingType = null;
         View root = getLayoutInflater().inflate(R.layout.wizard_dialog, null);
         wizardContent = root.findViewById(R.id.wizard_content);
         wizardTitle = root.findViewById(R.id.wizard_step_title);
@@ -2852,10 +2887,10 @@ public class LimboActivity extends AppCompatActivity
         switch (wizardStep) {
             case 0: buildModeStep(); break;
             case 1: buildOsStep(); break;
-            case 2: buildHintStep(R.string.IsoHint); break;
+            case 2: buildFileStep("iso"); break;
             case 3: buildHardwareStep(); break;
-            case 4: buildHintStep(R.string.StorageHint); break;
-            case 5: buildHintStep(R.string.SharedHint); break;
+            case 4: buildFileStep("disk"); break;
+            case 5: buildFileStep("shared"); break;
             case 6: buildSummaryStep(); break;
         }
     }
@@ -2910,12 +2945,56 @@ public class LimboActivity extends AppCompatActivity
         wizardContent.addView(group);
     }
 
-    private void buildHintStep(int resId) {
-        TextView t = new TextView(this);
-        t.setText(resId);
-        t.setTextColor(getResources().getColor(R.color.text_secondary));
-        t.setPadding(0, 16, 0, 16);
-        wizardContent.addView(t);
+    private void buildFileStep(final String kind) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+
+        TextView hint = new TextView(this);
+        int hintRes = kind.equals("iso") ? R.string.IsoHint
+                : kind.equals("disk") ? R.string.StorageHint : R.string.SharedHint;
+        hint.setText(hintRes);
+        hint.setTextColor(getResources().getColor(R.color.text_secondary));
+        col.addView(hint);
+
+        Button browse = new Button(this);
+        browse.setBackgroundResource(R.drawable.bg_round_button);
+        browse.setTextColor(getResources().getColor(R.color.text_primary));
+        browse.setText(kind.equals("iso") ? getString(R.string.PickIso)
+                : kind.equals("disk") ? getString(R.string.PickDisk) : getString(R.string.PickShared));
+        browse.setOnClickListener(new OnClickListener() {
+            public void onClick(View v) {
+                wizardPendingType = kind;
+                FileType ft;
+                int code;
+                if (kind.equals("iso")) {
+                    ft = FileType.CDROM;
+                    code = Config.WIZARD_ISO_REQUEST_CODE;
+                } else if (kind.equals("disk")) {
+                    ft = FileType.HDA;
+                    code = Config.WIZARD_DISK_REQUEST_CODE;
+                } else {
+                    ft = FileType.SHARED_DIR;
+                    code = Config.WIZARD_SHARED_REQUEST_CODE;
+                }
+                LimboFileManager.browse(LimboActivity.this, ft, code);
+            }
+        });
+        col.addView(browse);
+
+        TextView path = new TextView(this);
+        path.setTextColor(getResources().getColor(R.color.text_tertiary));
+        path.setPadding(0, 12, 0, 0);
+        if (kind.equals("iso")) wizardIsoView = path;
+        else if (kind.equals("disk")) wizardDiskView = path;
+        else wizardSharedView = path;
+        refreshPathView(path, kind.equals("iso") ? wizardIso : kind.equals("disk") ? wizardDisk : wizardShared);
+        col.addView(path);
+
+        wizardContent.addView(col);
+    }
+
+    private void refreshPathView(TextView view, String path) {
+        view.setText(path == null || path.isEmpty() ? getString(R.string.NoFileSelected) : path);
     }
 
     private LinearLayout makeSpinnerRow(String label, Spinner[] out) {
@@ -2980,7 +3059,13 @@ public class LimboActivity extends AppCompatActivity
         if (wizardRam != null)
             sb.append(getString(R.string.RamLabel)).append(": ").append(wizardRam.getSelectedItem()).append(" MB\n");
         if (wizardCpuNum != null)
-            sb.append(getString(R.string.CpuNumLabel)).append(": ").append(wizardCpuNum.getSelectedItem());
+            sb.append(getString(R.string.CpuNumLabel)).append(": ").append(wizardCpuNum.getSelectedItem()).append("\n");
+        if (!wizardIso.isEmpty())
+            sb.append(getString(R.string.PickIso)).append(": ").append(wizardIso).append("\n");
+        if (!wizardDisk.isEmpty())
+            sb.append(getString(R.string.PickDisk)).append(": ").append(wizardDisk).append("\n");
+        if (!wizardShared.isEmpty())
+            sb.append(getString(R.string.PickShared)).append(": ").append(wizardShared);
         summary.setText(sb.toString());
         summary.setTextColor(getResources().getColor(R.color.text_secondary));
         summary.setPadding(0, 16, 0, 0);
@@ -3001,6 +3086,12 @@ public class LimboActivity extends AppCompatActivity
             notifyFieldChange(MachineProperty.MEMORY, wizardRam.getSelectedItem().toString());
         if (wizardCpuNum != null)
             notifyFieldChange(MachineProperty.CPUNUM, wizardCpuNum.getSelectedItem().toString());
+        if (!wizardIso.isEmpty())
+            notifyFieldChange(MachineProperty.CDROM, wizardIso);
+        if (!wizardDisk.isEmpty())
+            notifyFieldChange(MachineProperty.HDA, wizardDisk);
+        if (!wizardShared.isEmpty())
+            notifyFieldChange(MachineProperty.SHARED_FOLDER, wizardShared);
         wizardDialog.dismiss();
     }
 

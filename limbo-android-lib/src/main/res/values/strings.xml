@@ -431,4 +431,8 @@
     <string name="WizardNext">下一步</string>
     <string name="WizardBack">上一步</string>
     <string name="WizardFinish">保存</string>
+    <string name="PickIso">选择 ISO 镜像</string>
+    <string name="PickDisk">选择磁盘镜像</string>
+    <string name="PickShared">选择共享目录</string>
+    <string name="NoFileSelected">未选择文件</string>
 </resources>

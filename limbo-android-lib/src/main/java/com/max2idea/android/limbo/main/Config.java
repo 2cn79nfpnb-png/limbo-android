@@ -58,6 +58,11 @@ public class Config {
     public static final int OPEN_IMPORT_BIOS_FILE_REQUEST_CODE = 2013;
     public static final int OPEN_IMPORT_BIOS_FILE_ASF_REQUEST_CODE = 2014;
 
+    // 新建向导专用文件选择请求码
+    public static final int WIZARD_ISO_REQUEST_CODE = 2021;
+    public static final int WIZARD_DISK_REQUEST_CODE = 2022;
+    public static final int WIZARD_SHARED_REQUEST_CODE = 2023;
+
     public static final int STATUS_NULL = -1;
     public static final int STATUS_CREATED = 1000;
     public static final int STATUS_PAUSED = 1001;
