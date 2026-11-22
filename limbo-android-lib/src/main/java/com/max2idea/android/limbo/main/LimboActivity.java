@@ -38,6 +38,7 @@ import android.view.Display;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.inputmethod.InputMethodManager;
@@ -2293,6 +2294,50 @@ public class LimboActivity extends AppCompatActivity
         updateNetworkSummary(false);
         updateBootSummary(false);
         updateAdvancedSummary(false);
+        refreshDetailPanel();
+    }
+
+    private void refreshDetailPanel() {
+        if (detailsContainer == null) return;
+        detailsContainer.removeAllViews();
+        Machine m = getMachine();
+        if (m == null || mMachine.getSelectedItemPosition() < 2) {
+            TextView empty = new TextView(this);
+            empty.setText(R.string.NoMachineSelected);
+            empty.setTextColor(getResources().getColor(R.color.text_tertiary));
+            empty.setPadding(0, 16, 0, 16);
+            detailsContainer.addView(empty);
+            return;
+        }
+        addDetailRow(R.string.DetailName, m.getName());
+        addDetailRow(R.string.DetailArch, m.getArch());
+        addDetailRow(R.string.DetailMachineType, m.getMachineType());
+        addDetailRow(R.string.DetailCpu, m.getCpu());
+        addDetailRow(R.string.DetailCores, String.valueOf(m.getCpuNum()));
+        addDetailRow(R.string.DetailMemory, m.getMemory() + " MB");
+        addDetailRow(R.string.DetailCdrom, m.getCdImagePath());
+        addDetailRow(R.string.DetailDisk, m.getHdaImagePath());
+        addDetailRow(R.string.DetailShared, m.getSharedFolderPath());
+        addDetailRow(R.string.DetailVga, m.getVga());
+        addDetailRow(R.string.DetailNetwork, detailNetworkText(m));
+        addDetailRow(R.string.DetailSound, m.getSoundCard());
+    }
+
+    private void addDetailRow(int labelRes, String value) {
+        View row = LayoutInflater.from(this).inflate(R.layout.detail_row, detailsContainer, false);
+        TextView label = row.findViewById(R.id.detail_row_label);
+        TextView val = row.findViewById(R.id.detail_row_value);
+        label.setText(labelRes);
+        val.setText(value == null || value.isEmpty() ? getString(R.string.DetailNone) : value);
+        detailsContainer.addView(row);
+    }
+
+    private String detailNetworkText(Machine m) {
+        String net = m.getNetwork();
+        String card = m.getNetworkCard();
+        if (net == null || net.isEmpty()) return card;
+        if (card == null || card.isEmpty()) return net;
+        return net + " · " + card;
     }
 
     public void promptMachineName(final Activity activity) {

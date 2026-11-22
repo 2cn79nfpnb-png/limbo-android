@@ -435,4 +435,17 @@
     <string name="PickDisk">选择磁盘镜像</string>
     <string name="PickShared">选择共享目录</string>
     <string name="NoFileSelected">未选择文件</string>
+    <string name="DetailName">名称</string>
+    <string name="DetailArch">架构</string>
+    <string name="DetailMachineType">机型</string>
+    <string name="DetailCpu">CPU</string>
+    <string name="DetailCores">核心数</string>
+    <string name="DetailMemory">内存</string>
+    <string name="DetailCdrom">光驱</string>
+    <string name="DetailDisk">磁盘</string>
+    <string name="DetailShared">共享目录</string>
+    <string name="DetailVga">显卡</string>
+    <string name="DetailNetwork">网络</string>
+    <string name="DetailSound">声卡</string>
+    <string name="DetailNone">—</string>
 </resources>
