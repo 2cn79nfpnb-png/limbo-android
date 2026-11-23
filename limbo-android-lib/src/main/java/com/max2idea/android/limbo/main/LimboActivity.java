@@ -3051,6 +3051,7 @@ public class LimboActivity extends AppCompatActivity
         l.setTextColor(getResources().getColor(R.color.text_primary));
         l.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         Spinner s = new Spinner(this);
+        s.setPopupBackgroundDrawable(getResources().getDrawable(R.drawable.bg_popup));
         out[0] = s;
         row.addView(l);
         row.addView(s);
@@ -3061,18 +3062,20 @@ public class LimboActivity extends AppCompatActivity
         Spinner[] ramBox = new Spinner[1];
         wizardContent.addView(makeSpinnerRow(getString(R.string.RamLabel), ramBox));
         wizardRam = ramBox[0];
-        String[] ram = new String[4 * 256];
-        ram[0] = "4";
-        for (int i = 1; i < ram.length; i++) ram[i] = String.valueOf(i * 8);
-        wizardRam.setAdapter(new ArrayAdapter<>(this, R.layout.custom_spinner_item, ram));
-        wizardRam.setSelection(7);
+        String[] ram = {"128", "256", "384", "512", "768", "1024", "1536", "2048", "3072", "4096", "6144", "8192"};
+        ArrayAdapter<String> ramAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner_item, ram);
+        ramAdapter.setDropDownViewResource(R.layout.custom_spinner_dropdown_item);
+        wizardRam.setAdapter(ramAdapter);
+        wizardRam.setSelection(5);
 
         Spinner[] cpuBox = new Spinner[1];
         wizardContent.addView(makeSpinnerRow(getString(R.string.CpuNumLabel), cpuBox));
         wizardCpuNum = cpuBox[0];
         String[] cpu = new String[Config.MAX_CPU_NUM];
         for (int i = 0; i < cpu.length; i++) cpu[i] = String.valueOf(i + 1);
-        wizardCpuNum.setAdapter(new ArrayAdapter<>(this, R.layout.custom_spinner_item, cpu));
+        ArrayAdapter<String> cpuAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner_item, cpu);
+        cpuAdapter.setDropDownViewResource(R.layout.custom_spinner_dropdown_item);
+        wizardCpuNum.setAdapter(cpuAdapter);
         wizardCpuNum.setSelection(0);
 
         TextView hint = new TextView(this);
