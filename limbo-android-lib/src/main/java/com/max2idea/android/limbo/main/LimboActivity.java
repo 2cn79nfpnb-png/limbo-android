@@ -207,6 +207,8 @@ public class LimboActivity extends AppCompatActivity
     private String wizardIso = "";
     private String wizardDisk = "";
     private String wizardShared = "";
+    private boolean wizardAutoDisk = false;
+    private String wizardDiskTemplate = "";
     private int deviceRamMb;
     private int deviceCores;
     private static final String[] RAM_OPTIONS = {"128", "256", "384", "512", "768", "1024", "1536", "2048", "3072", "4096", "6144", "8192"};
@@ -2892,6 +2894,8 @@ public class LimboActivity extends AppCompatActivity
         wizardDisk = "";
         wizardShared = "";
         wizardPendingType = null;
+        wizardAutoDisk = false;
+        wizardDiskTemplate = "";
         readDeviceSpec();
         View root = getLayoutInflater().inflate(R.layout.wizard_dialog, null);
         wizardContent = root.findViewById(R.id.wizard_content);
@@ -3040,6 +3044,31 @@ public class LimboActivity extends AppCompatActivity
         refreshPathView(path, kind.equals("iso") ? wizardIso : kind.equals("disk") ? wizardDisk : wizardShared);
         col.addView(path);
 
+        if (kind.equals("disk")) {
+            TextView autoLabel = new TextView(this);
+            autoLabel.setText(R.string.AutoDiskLabel);
+            autoLabel.setTextColor(getResources().getColor(R.color.text_primary));
+            autoLabel.setPadding(0, 16, 0, 8);
+            col.addView(autoLabel);
+
+            final Spinner size = new Spinner(this);
+            size.setPopupBackgroundDrawable(getResources().getDrawable(R.drawable.bg_popup));
+            final String[] sizes = {getString(R.string.AutoDiskNone), "1 GB", "2 GB", "4 GB", "10 GB", "20 GB"};
+            ArrayAdapter<String> sizeAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner_item, sizes);
+            sizeAdapter.setDropDownViewResource(R.layout.custom_spinner_dropdown_item);
+            size.setAdapter(sizeAdapter);
+            size.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
+                    String[] templates = {"", "hd1g.qcow2", "hd2g.qcow2", "hd4g.qcow2", "hd10g.qcow2", "hd20g.qcow2"};
+                    wizardAutoDisk = position > 0;
+                    wizardDiskTemplate = templates[position];
+                }
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+            col.addView(size);
+        }
+
         wizardContent.addView(col);
     }
 
@@ -3153,8 +3182,13 @@ public class LimboActivity extends AppCompatActivity
             sb.append(getString(R.string.CpuNumLabel)).append(": ").append(wizardCpuNum.getSelectedItem()).append("\n");
         if (!wizardIso.isEmpty())
             sb.append(getString(R.string.PickIso)).append(": ").append(wizardIso).append("\n");
-        if (!wizardDisk.isEmpty())
+        if (wizardAutoDisk && !wizardDiskTemplate.isEmpty()) {
+            String sizeLabel = wizardDiskTemplate.replace("hd", "").replace(".qcow2", "").toUpperCase();
+            sb.append(getString(R.string.PickDisk)).append(": ").append(getString(R.string.AutoDiskLabel))
+                    .append(" ").append(sizeLabel).append("\n");
+        } else if (!wizardDisk.isEmpty()) {
             sb.append(getString(R.string.PickDisk)).append(": ").append(wizardDisk).append("\n");
+        }
         if (!wizardShared.isEmpty())
             sb.append(getString(R.string.PickShared)).append(": ").append(wizardShared);
         summary.setText(sb.toString());
@@ -3179,8 +3213,26 @@ public class LimboActivity extends AppCompatActivity
             notifyFieldChange(MachineProperty.CPUNUM, wizardCpuNum.getSelectedItem().toString());
         if (!wizardIso.isEmpty())
             notifyFieldChange(MachineProperty.CDROM, wizardIso);
-        if (!wizardDisk.isEmpty())
+        if (wizardAutoDisk && !wizardDiskTemplate.isEmpty()) {
+            final String vmName = name;
+            new Thread(new Runnable() {
+                public void run() {
+                    String imagesDir = LimboSettingsManager.getImagesDir(LimboActivity.this);
+                    if (imagesDir == null) {
+                        imagesDir = LimboApplication.getBasefileDir() + "images";
+                        new File(imagesDir).mkdirs();
+                        LimboSettingsManager.setImagesDir(LimboActivity.this, imagesDir);
+                    }
+                    String imgName = vmName + "-disk.qcow2";
+                    String diskPath = FileUtils.createImgFromTemplate(LimboActivity.this, wizardDiskTemplate, imgName, FileType.HDA);
+                    if (diskPath != null) {
+                        notifyFieldChange(MachineProperty.HDA, diskPath);
+                    }
+                }
+            }).start();
+        } else if (!wizardDisk.isEmpty()) {
             notifyFieldChange(MachineProperty.HDA, wizardDisk);
+        }
         if (!wizardShared.isEmpty())
             notifyFieldChange(MachineProperty.SHARED_FOLDER, wizardShared);
         wizardDialog.dismiss();
@@ -3444,10 +3496,20 @@ public class LimboActivity extends AppCompatActivity
                 }
                 break;
             case MachineCreated:
-                machineCreated();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        machineCreated();
+                    }
+                });
                 break;
             case MachineLoaded:
-                loadMachine();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        loadMachine();
+                    }
+                });
                 break;
             case MachineContinued:
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {

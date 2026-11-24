@@ -426,6 +426,8 @@
     <string name="CpuNumLabel">CPU 核心数</string>
     <string name="HardwareHint">建议分配不超过主机硬件一半，避免设备卡死</string>
     <string name="DeviceSpecHint">本机 %1$d GB · %2$d 核，已按所选系统自动推荐，可手动调整</string>
+    <string name="AutoDiskLabel">自动新建虚拟磁盘</string>
+    <string name="AutoDiskNone">不自动创建（选择现有镜像）</string>
     <string name="IsoHint">稍后可在「磁盘」配置中挂载 ISO 镜像</string>
     <string name="StorageHint">稍后在「磁盘」配置中添加虚拟硬盘</string>
     <string name="SharedHint">稍后在「共享目录」配置中选择本机文件夹</string>
