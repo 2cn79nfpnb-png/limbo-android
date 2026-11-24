@@ -19,6 +19,7 @@
 package com.max2idea.android.limbo.main;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Context;
@@ -206,6 +207,9 @@ public class LimboActivity extends AppCompatActivity
     private String wizardIso = "";
     private String wizardDisk = "";
     private String wizardShared = "";
+    private int deviceRamMb;
+    private int deviceCores;
+    private static final String[] RAM_OPTIONS = {"128", "256", "384", "512", "768", "1024", "1536", "2048", "3072", "4096", "6144", "8192"};
     private TextView wizardIsoView;
     private TextView wizardDiskView;
     private TextView wizardSharedView;
@@ -2888,6 +2892,7 @@ public class LimboActivity extends AppCompatActivity
         wizardDisk = "";
         wizardShared = "";
         wizardPendingType = null;
+        readDeviceSpec();
         View root = getLayoutInflater().inflate(R.layout.wizard_dialog, null);
         wizardContent = root.findViewById(R.id.wizard_content);
         wizardTitle = root.findViewById(R.id.wizard_step_title);
@@ -3058,15 +3063,53 @@ public class LimboActivity extends AppCompatActivity
         return row;
     }
 
+    private void readDeviceSpec() {
+        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        deviceRamMb = (int) (mi.totalMem / 1024 / 1024);
+        deviceCores = Runtime.getRuntime().availableProcessors();
+    }
+
+    private double osRamFactor() {
+        if (wizardOs.equals(getString(R.string.OSWindows))) return 0.5;
+        if (wizardOs.equals(getString(R.string.OSLinux))) return 0.4;
+        return 0.35;
+    }
+
+    private int recommendedRamIndex() {
+        int target = (int) (deviceRamMb * osRamFactor());
+        int cap = Math.min(4096, deviceRamMb / 2);
+        target = Math.min(target, cap);
+        target = Math.max(target, 128);
+        int best = 0;
+        for (int i = 0; i < RAM_OPTIONS.length; i++) {
+            if (Integer.parseInt(RAM_OPTIONS[i]) <= target) best = i;
+        }
+        return best;
+    }
+
+    private int recommendedCoresIndex() {
+        int cores = Math.min(deviceCores, Config.MAX_CPU_NUM);
+        cores = Math.min(cores, 4);
+        return Math.max(cores, 1) - 1;
+    }
+
     private void buildHardwareStep() {
+        TextView spec = new TextView(this);
+        int deviceRamGb = Math.max(1, deviceRamMb / 1024);
+        spec.setText(String.format(getString(R.string.DeviceSpecHint), deviceRamGb, deviceCores));
+        spec.setTextColor(getResources().getColor(R.color.text_secondary));
+        spec.setPadding(0, 0, 0, 16);
+        wizardContent.addView(spec);
+
         Spinner[] ramBox = new Spinner[1];
         wizardContent.addView(makeSpinnerRow(getString(R.string.RamLabel), ramBox));
         wizardRam = ramBox[0];
-        String[] ram = {"128", "256", "384", "512", "768", "1024", "1536", "2048", "3072", "4096", "6144", "8192"};
-        ArrayAdapter<String> ramAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner_item, ram);
+        ArrayAdapter<String> ramAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner_item, RAM_OPTIONS);
         ramAdapter.setDropDownViewResource(R.layout.custom_spinner_dropdown_item);
         wizardRam.setAdapter(ramAdapter);
-        wizardRam.setSelection(5);
+        wizardRam.setSelection(recommendedRamIndex());
 
         Spinner[] cpuBox = new Spinner[1];
         wizardContent.addView(makeSpinnerRow(getString(R.string.CpuNumLabel), cpuBox));
@@ -3076,7 +3119,7 @@ public class LimboActivity extends AppCompatActivity
         ArrayAdapter<String> cpuAdapter = new ArrayAdapter<>(this, R.layout.custom_spinner_item, cpu);
         cpuAdapter.setDropDownViewResource(R.layout.custom_spinner_dropdown_item);
         wizardCpuNum.setAdapter(cpuAdapter);
-        wizardCpuNum.setSelection(0);
+        wizardCpuNum.setSelection(recommendedCoresIndex());
 
         TextView hint = new TextView(this);
         hint.setText(R.string.HardwareHint);
